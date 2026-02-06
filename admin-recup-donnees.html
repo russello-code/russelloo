@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Admin - Récupération des Données</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .warning-box h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .filters {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filters input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-simple {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-email {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-google {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .email-link {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .email-link:hover {
+            text-decoration: underline;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .action-btn:hover {
+            background: #5568d3;
+        }
+
+        .export-options {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .export-options h3 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .user-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .timestamp {
+            font-size: 0.85em;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Admin - Récupération des Données</h1>
+        <p class="subtitle">Tableau de bord des utilisateurs inscrits</p>
+
+        <div class="warning-box">
+            <h3>⚠️ Page Administrateur</h3>
+            <p>Cette page permet de récupérer toutes les informations des utilisateurs inscrits. Utilisez ces données de manière responsable et conforme au RGPD.</p>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats">
+            <div class="stat-card">
+                <h3 id="totalUsers">0</h3>
+                <p>Utilisateurs Total</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="emailUsers">0</h3>
+                <p>Connexions Email</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="googleUsers">0</h3>
+                <p>Connexions Google</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="simpleUsers">0</h3>
+                <p>Connexions Simples</p>
+            </div>
+        </div>
+
+        <!-- Options d'export -->
+        <div class="export-options">
+            <h3>📥 Exporter les données</h3>
+            <div class="export-buttons">
+                <button class="btn btn-success" onclick="exportToCSV()">📊 Exporter en CSV</button>
+                <button class="btn btn-success" onclick="exportToJSON()">📋 Exporter en JSON</button>
+                <button class="btn btn-success" onclick="exportEmails()">📧 Exporter les emails seulement</button>
+                <button class="btn btn-primary" onclick="copyAllEmails()">📋 Copier tous les emails</button>
+            </div>
+        </div>
+
+        <!-- Filtres -->
+        <div class="filters">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="🔍 Rechercher par nom, email, téléphone..." 
+                onkeyup="filterTable()"
+            >
+        </div>
+
+        <!-- Contrôles -->
+        <div class="controls">
+            <button class="btn btn-primary" onclick="loadUsers()">🔄 Rafraîchir les données</button>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ Effacer toutes les données</button>
+        </div>
+
+        <!-- Zone de chargement -->
+        <div id="loadingArea" class="loading">
+            Chargement des données
+        </div>
+
+        <!-- Tableau des utilisateurs -->
+        <div id="tableContainer" style="display: none;">
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>👤 Nom</th>
+                        <th>📧 Email</th>
+                        <th>📱 Téléphone</th>
+                        <th>🔑 Méthode</th>
+                        <th>📅 Inscription</th>
+                        <th>⚙️ Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- État vide -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <h3>Aucun utilisateur inscrit</h3>
+            <p>Les utilisateurs apparaîtront ici après leur inscription.</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { 
+            getAuth,
+            onAuthStateChanged
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { 
+            getFirestore, 
+            collection,
+            getDocs,
+            doc,
+            deleteDoc,
+            query,
+            orderBy
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // ⚠️ CONFIGURATION FIREBASE - REMPLACE PAR TES PROPRES VALEURS
+        // COLLE TA CONFIG FIREBASE ICI (la même que dans index.html)
+        const firebaseConfig = {
+            apiKey: "TON_API_KEY",
+            authDomain: "ton-projet.firebaseapp.com",
+            projectId: "ton-projet-id",
+            storageBucket: "ton-projet.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:xxxxx"
+        };
+
+        // Initialisation Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let allUsers = [];
+        let allProfiles = [];
+
+        // Rendre les fonctions globales
+        window.loadUsers = loadUsers;
+        window.exportToCSV = exportToCSV;
+        window.exportToJSON = exportToJSON;
+        window.exportEmails = exportEmails;
+        window.copyAllEmails = copyAllEmails;
+        window.clearAllData = clearAllData;
+        window.filterTable = filterTable;
+        window.viewUserDetails = viewUserDetails;
+        window.deleteUser = deleteUser;
+
+        // Charger automatiquement au démarrage
+        window.addEventListener('load', function() {
+            loadUsers();
+        });
+
+        async function loadUsers() {
+            const loadingArea = document.getElementById('loadingArea');
+            const tableContainer = document.getElementById('tableContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            loadingArea.style.display = 'block';
+            tableContainer.style.display = 'none';
+            emptyState.style.display = 'none';
+
+            try {
+                // Récupérer tous les utilisateurs
+                const usersSnapshot = await getDocs(collection(db, 'users'));
+                allUsers = [];
+                usersSnapshot.forEach((doc) => {
+                    allUsers.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                // Récupérer tous les profils
+                const profilesSnapshot = await getDocs(collection(db, 'profiles'));
+                allProfiles = [];
+                profilesSnapshot.forEach((doc) => {
+                    allProfiles.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                // Fusionner les données
+                const mergedData = allUsers.map(user => {
+                    const profile = allProfiles.find(p => p.userId === user.id);
+                    return {
+                        ...user,
+                        profile: profile || null
+                    };
+                });
+
+                allUsers = mergedData;
+
+                loadingArea.style.display = 'none';
+
+                if (allUsers.length === 0) {
+                    emptyState.style.display = 'block';
+                } else {
+                    tableContainer.style.display = 'block';
+                    displayUsers(allUsers);
+                    updateStats(allUsers);
+                }
+
+            } catch (error) {
+                console.error('Erreur de chargement:', error);
+                loadingArea.innerHTML = `
+                    <div style="color: #dc3545;">
+                        ❌ Erreur de chargement: ${error.message}<br>
+                        <button class="btn btn-primary" onclick="loadUsers()" style="margin-top: 20px;">Réessayer</button>
+                    </div>
+                `;
+            }
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const name = user.firstName && user.lastName 
+                    ? `${user.firstName} ${user.lastName}`
+                    : user.displayName || 'N/A';
+                
+                const email = user.email || user.profile?.email || 'N/A';
+                const phone = user.profile?.phone || 'N/A';
+                const authMethod = user.authMethod || 'email';
+                const createdAt = user.createdAt ? new Date(user.createdAt).toLocaleDateString('fr-FR') : 'N/A';
+
+                let methodBadge = '';
+                if (authMethod === 'simple') {
+                    methodBadge = '<span class="badge badge-simple">Simple</span>';
+                } else if (authMethod === 'google') {
+                    methodBadge = '<span class="badge badge-google">Google</span>';
+                } else {
+                    methodBadge = '<span class="badge badge-email">Email</span>';
+                }
+
+                const row = `
+                    <tr>
+                        <td><strong>${name}</strong></td>
+                        <td><a href="mailto:${email}" class="email-link">${email}</a></td>
+                        <td>${phone}</td>
+                        <td>${methodBadge}</td>
+                        <td class="timestamp">${createdAt}</td>
+                        <td>
+                            <button class="action-btn" onclick="viewUserDetails('${user.id}')">👁️ Voir</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function updateStats(users) {
+            document.getElementById('totalUsers').textContent = users.length;
+            
+            const emailUsers = users.filter(u => u.authMethod === 'email').length;
+            const googleUsers = users.filter(u => u.authMethod === 'google').length;
+            const simpleUsers = users.filter(u => u.authMethod === 'simple').length;
+
+            document.getElementById('emailUsers').textContent = emailUsers;
+            document.getElementById('googleUsers').textContent = googleUsers;
+            document.getElementById('simpleUsers').textContent = simpleUsers;
+        }
+
+        function filterTable() {
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            const filteredUsers = allUsers.filter(user => {
+                const name = user.firstName && user.lastName 
+                    ? `${user.firstName} ${user.lastName}`.toLowerCase()
+                    : (user.displayName || '').toLowerCase();
+                const email = (user.email || '').toLowerCase();
+                const phone = (user.profile?.phone || '').toLowerCase();
+
+                return name.includes(searchValue) || 
+                       email.includes(searchValue) || 
+                       phone.includes(searchValue);
+            });
+
+            displayUsers(filteredUsers);
+        }
+
+        function exportToCSV() {
+            let csv = 'Nom,Email,Téléphone,Méthode,Date Inscription\n';
+            
+            allUsers.forEach(user => {
+                const name = user.firstName && user.lastName 
+                    ? `${user.firstName} ${user.lastName}`
+                    : user.displayName || 'N/A';
+                const email = user.email || user.profile?.email || 'N/A';
+                const phone = user.profile?.phone || 'N/A';
+                const method = user.authMethod || 'email';
+                const date = user.createdAt ? new Date(user.createdAt).toLocaleDateString('fr-FR') : 'N/A';
+
+                csv += `"${name}","${email}","${phone}","${method}","${date}"\n`;
+            });
+
+            downloadFile(csv, 'utilisateurs.csv', 'text/csv');
+            alert('✅ Export CSV réussi !');
+        }
+
+        function exportToJSON() {
+            const data = allUsers.map(user => ({
+                nom: user.firstName && user.lastName 
+                    ? `${user.firstName} ${user.lastName}`
+                    : user.displayName || 'N/A',
+                email: user.email || user.profile?.email || 'N/A',
+                telephone: user.profile?.phone || 'N/A',
+                methode: user.authMethod || 'email',
+                date_inscription: user.createdAt || 'N/A',
+                bio: user.profile?.bio || 'N/A',
+                titre: user.profile?.title || 'N/A'
+            }));
+
+            const json = JSON.stringify(data, null, 2);
+            downloadFile(json, 'utilisateurs.json', 'application/json');
+            alert('✅ Export JSON réussi !');
+        }
+
+        function exportEmails() {
+            const emails = allUsers
+                .map(user => user.email || user.profile?.email)
+                .filter(email => email && email !== 'N/A')
+                .join('\n');
+
+            downloadFile(emails, 'emails.txt', 'text/plain');
+            alert('✅ Export emails réussi !');
+        }
+
+        function copyAllEmails() {
+            const emails = allUsers
+                .map(user => user.email || user.profile?.email)
+                .filter(email => email && email !== 'N/A')
+                .join(', ');
+
+            navigator.clipboard.writeText(emails).then(() => {
+                alert('✅ Emails copiés dans le presse-papier !');
+            }).catch(err => {
+                alert('❌ Erreur de copie: ' + err);
+            });
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function viewUserDetails(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) return;
+
+            const name = user.firstName && user.lastName 
+                ? `${user.firstName} ${user.lastName}`
+                : user.displayName || 'N/A';
+
+            let details = `
+=================================
+👤 DÉTAILS DE L'UTILISATEUR
+=================================
+
+Nom: ${name}
+Email: ${user.email || 'N/A'}
+Téléphone: ${user.profile?.phone || 'N/A'}
+Titre: ${user.profile?.title || 'N/A'}
+Bio: ${user.profile?.bio || 'N/A'}
+Méthode: ${user.authMethod || 'email'}
+Date inscription: ${user.createdAt ? new Date(user.createdAt).toLocaleString('fr-FR') : 'N/A'}
+User ID: ${user.id}
+
+${user.profile?.certifications ? `
+Certifications: ${user.profile.certifications.length}
+` : ''}
+=================================
+            `;
+
+            alert(details);
+        }
+
+        function deleteUser(userId) {
+            if (!confirm('⚠️ Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
+                return;
+            }
+
+            // Note: Cela supprime uniquement le profil, pas le compte Auth Firebase
+            // Pour supprimer complètement, il faut utiliser Firebase Admin SDK
+            alert('⚠️ Cette fonctionnalité nécessite des droits administrateur Firebase.\nPour supprimer complètement un utilisateur, utilisez la console Firebase Authentication.');
+        }
+
+        async function clearAllData() {
+            if (!confirm('⚠️ ATTENTION ! Cela va supprimer TOUTES les données des profils (mais pas les comptes Auth).\n\nÊtes-vous ABSOLUMENT sûr ?')) {
+                return;
+            }
+
+            if (!confirm('Dernière confirmation. Cette action est IRRÉVERSIBLE !')) {
+                return;
+            }
+
+            try {
+                const profilesSnapshot = await getDocs(collection(db, 'profiles'));
+                let count = 0;
+
+                for (const docSnapshot of profilesSnapshot.docs) {
+                    await deleteDoc(doc(db, 'profiles', docSnapshot.id));
+                    count++;
+                }
+
+                alert(`✅ ${count} profils supprimés avec succès !`);
+                loadUsers();
+            } catch (error) {
+                alert('❌ Erreur: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

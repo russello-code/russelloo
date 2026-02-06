@@ -1,0 +1,443 @@
+<!-- 
+═══════════════════════════════════════════════════════════════
+  INSTRUCTIONS POUR INTÉGRER FIREBASE DANS TON PORTFOLIO.HTML
+═══════════════════════════════════════════════════════════════
+
+1. Ouvre ton fichier portfolio.html actuel
+2. Trouve la ligne qui commence par <script> (vers la fin du fichier, avant </body>)
+3. REMPLACE TOUT LE CONTENU <script>...</script> par le code ci-dessous
+
+OU
+
+Copie ce code JUSTE APRÈS la balise <body> et AVANT ton contenu actuel
+
+═══════════════════════════════════════════════════════════════
+-->
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { 
+        getAuth, 
+        onAuthStateChanged,
+        signOut 
+    } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { 
+        getFirestore, 
+        doc, 
+        setDoc, 
+        getDoc,
+        collection,
+        getDocs
+    } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+    // ⚠️ CONFIGURATION FIREBASE - REMPLACE PAR TES PROPRES VALEURS
+    // COLLE TA CONFIG FIREBASE ICI (de l'étape 5 du guide)
+    const firebaseConfig = {
+        apiKey: "TON_API_KEY",
+        authDomain: "ton-projet.firebaseapp.com",
+        projectId: "ton-projet-id",
+        storageBucket: "ton-projet.appspot.com",
+        messagingSenderId: "123456789",
+        appId: "1:123456789:web:xxxxx"
+    };
+
+    // Initialisation Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Variable globale pour l'utilisateur actuel
+    let currentUser = null;
+
+    // Vérifier l'authentification
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+            // Pas connecté, rediriger vers la page de connexion
+            window.location.href = 'index.html';
+            return;
+        }
+
+        currentUser = user;
+        
+        // Charger les données utilisateur depuis Firestore
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        const userData = userDoc.data();
+
+        // Afficher le nom de l'utilisateur
+        let displayName = user.displayName;
+        if (!displayName && userData) {
+            displayName = userData.firstName && userData.lastName 
+                ? `${userData.firstName} ${userData.lastName}`
+                : userData.email;
+        } else if (!displayName) {
+            displayName = user.email;
+        }
+
+        // Mettre à jour l'interface
+        const userInfoElement = document.querySelector('.user-info');
+        if (userInfoElement) {
+            userInfoElement.textContent = `👤 ${displayName}`;
+        }
+
+        // Charger le profil utilisateur
+        loadUserProfile();
+    });
+
+    // Fonction de déconnexion
+    window.logout = async function() {
+        try {
+            await signOut(auth);
+            window.location.href = 'index.html';
+        } catch (error) {
+            console.error('Erreur de déconnexion:', error);
+            alert('Erreur lors de la déconnexion');
+        }
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // FONCTIONS FIRESTORE (remplace localStorage)
+    // ═══════════════════════════════════════════════════════════════
+
+    async function loadUserProfile() {
+        if (!currentUser) return null;
+
+        try {
+            const profileDoc = await getDoc(doc(db, 'profiles', currentUser.uid));
+            if (profileDoc.exists()) {
+                const profile = profileDoc.data();
+                
+                // Charger dans le formulaire
+                if (document.getElementById('myTitle')) {
+                    document.getElementById('myTitle').value = profile.title || '';
+                }
+                if (document.getElementById('myEmail')) {
+                    document.getElementById('myEmail').value = profile.email || '';
+                }
+                if (document.getElementById('myPhone')) {
+                    document.getElementById('myPhone').value = profile.phone || '';
+                }
+                if (document.getElementById('myBio')) {
+                    document.getElementById('myBio').value = profile.bio || '';
+                }
+
+                // Afficher les certifications
+                displaySavedCertifications(profile.certifications || []);
+                
+                return profile;
+            }
+            return null;
+        } catch (error) {
+            console.error('Erreur de chargement du profil:', error);
+            return null;
+        }
+    }
+
+    async function saveUserProfile(profileData) {
+        if (!currentUser) return;
+
+        try {
+            await setDoc(doc(db, 'profiles', currentUser.uid), {
+                ...profileData,
+                userId: currentUser.uid,
+                userEmail: currentUser.email,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+
+            alert('✅ Profil enregistré avec succès !');
+            return true;
+        } catch (error) {
+            console.error('Erreur de sauvegarde:', error);
+            alert('❌ Erreur lors de la sauvegarde');
+            return false;
+        }
+    }
+
+    async function loadAllProfiles() {
+        try {
+            const querySnapshot = await getDocs(collection(db, 'profiles'));
+            const profiles = [];
+            querySnapshot.forEach((doc) => {
+                profiles.push({
+                    id: doc.id,
+                    ...doc.data()
+                });
+            });
+            return profiles;
+        } catch (error) {
+            console.error('Erreur de chargement des profils:', error);
+            return [];
+        }
+    }
+
+    // Afficher les certifications sauvegardées
+    function displaySavedCertifications(certifications) {
+        const filesList = document.getElementById('certificationsFilesList');
+        if (!filesList || !certifications || certifications.length === 0) return;
+
+        const allFiles = [];
+        certifications.forEach(cert => {
+            if (cert.files && cert.files.length > 0) {
+                allFiles.push(...cert.files);
+            }
+        });
+
+        if (allFiles.length > 0) {
+            let html = '<div style="background: white; padding: 15px; border-radius: 5px; border: 1px solid #ddd;">';
+            html += `<p style="color: #4CAF50; font-weight: 600; margin-bottom: 10px;">✓ ${allFiles.length} document(s) sauvegardé(s):</p>`;
+            html += '<ul style="list-style: none; padding: 0;">';
+            
+            allFiles.forEach(file => {
+                html += `<li style="padding: 8px 0; border-bottom: 1px solid #f0f0f0;">📄 ${file.fileName}</li>`;
+            });
+            
+            html += '</ul></div>';
+            filesList.innerHTML = html;
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // MODIFIER TON FORMULAIRE EXISTANT
+    // ═══════════════════════════════════════════════════════════════
+
+    // Attendre que le DOM soit chargé
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Intercepter le formulaire de profil
+        const myProfileForm = document.getElementById('myProfileForm');
+        if (myProfileForm) {
+            myProfileForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const fileInput = document.getElementById('certificationsFileInput');
+                const files = Array.from(fileInput?.files || []);
+
+                // Récupérer le profil existant
+                const currentProfile = await loadUserProfile();
+                let certifications = currentProfile?.certifications || [];
+
+                if (files.length > 0) {
+                    // Traiter les nouveaux fichiers
+                    let existingCert = certifications.find(c => c.name === 'Certifications');
+                    
+                    if (!existingCert) {
+                        existingCert = {
+                            name: 'Certifications',
+                            files: []
+                        };
+                        certifications.push(existingCert);
+                    }
+
+                    // Lire les fichiers
+                    for (const file of files) {
+                        const reader = new FileReader();
+                        const fileData = await new Promise((resolve) => {
+                            reader.onload = (e) => resolve(e.target.result);
+                            reader.readAsDataURL(file);
+                        });
+
+                        existingCert.files.push({
+                            fileName: file.name,
+                            fileData: fileData
+                        });
+                    }
+                }
+
+                // Sauvegarder le profil
+                const profileData = {
+                    title: document.getElementById('myTitle')?.value || '',
+                    email: document.getElementById('myEmail')?.value || '',
+                    phone: document.getElementById('myPhone')?.value || '',
+                    bio: document.getElementById('myBio')?.value || '',
+                    certifications: certifications,
+                    firstName: currentUser.displayName?.split(' ')[0] || '',
+                    lastName: currentUser.displayName?.split(' ')[1] || ''
+                };
+
+                await saveUserProfile(profileData);
+
+                // Réinitialiser l'input file
+                if (fileInput) fileInput.value = '';
+                
+                // Recharger l'affichage
+                await loadUserProfile();
+            });
+        }
+
+        // Bouton de déconnexion
+        const logoutBtn = document.querySelector('.btn-logout');
+        if (logoutBtn) {
+            logoutBtn.onclick = logout;
+        }
+
+        // Charger tous les profils pour l'affichage
+        loadAllProfilesDisplay();
+    });
+
+    // Afficher tous les profils dans la grille
+    async function loadAllProfilesDisplay() {
+        const grid = document.getElementById('allProfilesGrid');
+        if (!grid) return;
+
+        const profiles = await loadAllProfiles();
+
+        if (profiles.length === 0) {
+            grid.innerHTML = '<div class="empty-message">Aucun profil disponible</div>';
+            return;
+        }
+
+        grid.innerHTML = profiles.map(profile => {
+            const name = profile.firstName && profile.lastName
+                ? `${profile.firstName} ${profile.lastName}`
+                : profile.userEmail || 'Utilisateur';
+                
+            return `
+                <div class="person-name-link" onclick="showPersonDetailsFirebase('${profile.id}')">
+                    👤 ${name}
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Afficher les détails d'un profil
+    window.showPersonDetailsFirebase = async function(userId) {
+        try {
+            const profileDoc = await getDoc(doc(db, 'profiles', userId));
+            if (!profileDoc.exists()) return;
+
+            const profile = profileDoc.data();
+            const name = profile.firstName && profile.lastName
+                ? `${profile.firstName} ${profile.lastName}`
+                : profile.userEmail || 'Utilisateur';
+
+            // Mettre à jour la modal (utilise ton code existant)
+            if (document.getElementById('modalPersonName')) {
+                document.getElementById('modalPersonName').textContent = name;
+            }
+            if (document.getElementById('modalPersonTitle')) {
+                document.getElementById('modalPersonTitle').textContent = profile.title || 'N/A';
+            }
+
+            // Email
+            const emailElement = document.getElementById('modalPersonEmail');
+            if (emailElement) {
+                if (profile.email) {
+                    emailElement.style.display = 'block';
+                    document.getElementById('modalPersonEmailValue').textContent = profile.email;
+                } else {
+                    emailElement.style.display = 'none';
+                }
+            }
+
+            // Téléphone
+            const phoneElement = document.getElementById('modalPersonPhone');
+            if (phoneElement) {
+                if (profile.phone) {
+                    phoneElement.style.display = 'block';
+                    document.getElementById('modalPersonPhoneValue').textContent = profile.phone;
+                } else {
+                    phoneElement.style.display = 'none';
+                }
+            }
+
+            // Bio
+            const bioElement = document.getElementById('modalPersonBio');
+            if (bioElement) {
+                if (profile.bio) {
+                    bioElement.style.display = 'block';
+                    document.getElementById('modalPersonBioValue').textContent = profile.bio;
+                } else {
+                    bioElement.style.display = 'none';
+                }
+            }
+
+            // Certifications
+            displayModalCertifications(profile.certifications || [], userId);
+
+            // Afficher la modal
+            const modal = document.getElementById('detailsModal');
+            if (modal) {
+                modal.classList.add('show');
+            }
+
+        } catch (error) {
+            console.error('Erreur:', error);
+        }
+    };
+
+    function displayModalCertifications(certifications, userId) {
+        const modalCerts = document.getElementById('modalCertifications');
+        if (!modalCerts) return;
+
+        if (!certifications || certifications.length === 0) {
+            modalCerts.innerHTML = '<h3>Aucune certification</h3>';
+            return;
+        }
+
+        let certificationsHtml = '<h3>Certifications</h3>';
+        certifications.forEach((cert, idx) => {
+            const certName = typeof cert === 'string' ? cert : cert.name;
+            const files = (typeof cert === 'object' && cert.files) ? cert.files : [];
+
+            certificationsHtml += `
+                <div class="cert-with-files">
+                    <div class="cert-name">✓ ${certName}</div>
+                    ${files.length > 0 ? `
+                        <div class="cert-files-list">
+                            ${files.map((file, fileIdx) => `
+                                <div class="cert-file-item">
+                                    <span class="cert-file-item-name">📄 ${file.fileName}</span>
+                                    <button class="cert-file-download" onclick="downloadCertificationFirebase('${userId}', ${idx}, ${fileIdx})">
+                                        Télécharger
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+
+        modalCerts.innerHTML = certificationsHtml;
+    }
+
+    // Télécharger une certification
+    window.downloadCertificationFirebase = async function(userId, certIndex, fileIndex) {
+        try {
+            const profileDoc = await getDoc(doc(db, 'profiles', userId));
+            if (!profileDoc.exists()) return;
+
+            const profile = profileDoc.data();
+            const cert = profile.certifications?.[certIndex];
+            const file = cert?.files?.[fileIndex];
+
+            if (file) {
+                const link = document.createElement('a');
+                link.href = file.fileData;
+                link.download = file.fileName;
+                link.click();
+            }
+        } catch (error) {
+            console.error('Erreur de téléchargement:', error);
+        }
+    };
+
+    // Rendre les fonctions globales
+    window.firebaseAuth = auth;
+    window.firebaseDb = db;
+    window.getCurrentUser = () => currentUser;
+
+</script>
+
+<!-- 
+═══════════════════════════════════════════════════════════════
+  NOTES IMPORTANTES
+═══════════════════════════════════════════════════════════════
+
+1. Ce code REMPLACE ton localStorage actuel par Firestore
+2. N'oublie pas de remplacer firebaseConfig par ta vraie config
+3. Toutes les données seront maintenant dans Firebase
+4. Les utilisateurs doivent être connectés pour voir le portfolio
+
+═══════════════════════════════════════════════════════════════
+-->

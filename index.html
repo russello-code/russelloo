@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Certifications - Classe 2026</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* PAGE DE CONNEXION */
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            z-index: 9999;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-box h1 {
+            color: #495057;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .login-box p {
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .login-box input:focus {
+            outline: none;
+            border-color: #495057;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(73, 80, 87, 0.4);
+        }
+        
+        .error-msg {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        /* PAGE PRINCIPALE */
+        .main-content {
+            display: none;
+        }
+        
+        .main-content.active {
+            display: block;
+        }
+        
+        header { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 40px;
+        }
+        
+        header h1 { 
+            font-size: 48px; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2); 
+            margin-bottom: 10px; 
+        }
+        
+        .subtitle { 
+            font-size: 18px; 
+            opacity: 0.95; 
+        }
+        
+        .top-bar {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-nav {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #495057;
+            color: #495057;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-nav:hover, .btn-nav.active {
+            background: #495057;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(73, 80, 87, 0.3);
+        }
+        
+        .btn-logout {
+            padding: 12px 24px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: #495057;
+            transform: translateY(-2px);
+        }
+        
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .form-container h2 { 
+            color: #495057; 
+            margin-bottom: 30px; 
+        }
+        
+        .form-group { 
+            margin-bottom: 20px; 
+        }
+        
+        .form-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: bold; 
+            color: #333; 
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus { 
+            outline: none; 
+            border-color: #495057; 
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px dashed #6c757d;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .file-input-label:hover {
+            background: #e9ecef;
+            border-color: #495057;
+        }
+        
+        .file-name {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .certif-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #495057;
+        }
+        
+        .certif-section h3 { 
+            color: #495057; 
+            margin-bottom: 15px; 
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 20px rgba(73, 80, 87, 0.4); 
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            border-top: 5px solid #495057;
+        }
+        
+        .card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3); 
+        }
+        
+        .card-header {
+            border-bottom: 3px solid #f8f9fa;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .card h2 { 
+            color: #495057; 
+            font-size: 24px; 
+            margin: 0; 
+        }
+        
+        .certif {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+        }
+        
+        .certif:last-child { 
+            margin-bottom: 0; 
+        }
+        
+        .certif h3 { 
+            color: #333; 
+            margin-bottom: 10px; 
+            font-size: 16px; 
+        }
+        
+        .note {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            color: #495057;
+            font-weight: bold;
+        }
+        
+        .certif img, .certif embed, .certif iframe {
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .certif img:hover { 
+            transform: scale(1.05); 
+        }
+        
+        .file-preview {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .pdf-link {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #495057;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .pdf-link:hover {
+            background: #343a40;
+            transform: translateY(-2px);
+        }
+        
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            padding: 40px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+        
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            margin: auto;
+            display: block;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #6c757d;
+        }
+        
+        .empty {
+            text-align: center;
+            color: white;
+            padding: 60px 20px;
+            font-size: 18px;
+        }
+        
+        .protection-notice {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .protection-notice strong {
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 32px; }
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .nav-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- PAGE DE CONNEXION -->
+    <div id="loginPage" class="login-page">
+        <div class="login-box">
+            <h1>🔐 Accès Sécurisé</h1>
+            <p>Portfolio Certifications - Classe 2026</p>
+            <div id="errorMsg" class="error-msg">Mot de passe incorrect</div>
+            <input type="password" id="passwordInput" placeholder="Entrez le mot de passe" onkeypress="handleKeyPress(event)">
+            <button class="btn-login" onclick="checkPassword()">Accéder</button>
+        </div>
+    </div>
+    
+    <!-- PAGE PRINCIPALE -->
+    <div id="mainContent" class="main-content">
+        <div class="container">
+            <header>
+                <h1>🎓 Portfolio Certifications</h1>
+                <p class="subtitle">Classe 2026 - Synchronisation en temps réel ✨</p>
+            </header>
+            
+            <div class="top-bar">
+                <div class="nav-buttons">
+                    <button class="btn-nav active" onclick="switchSection('add')">➕ Ajouter</button>
+                    <button class="btn-nav" onclick="switchSection('all')">👥 Tous les Profils</button>
+                </div>
+                <button class="btn-logout" onclick="logout()">🚪 Déconnexion</button>
+            </div>
+            
+            <div class="protection-notice">
+                🔒 <strong>Protection active :</strong> Les données ne peuvent pas être supprimées une fois enregistrées
+            </div>
+            
+            <!-- SECTION AJOUTER -->
+            <div id="addSection" class="section active">
+                <div class="form-container">
+                    <h2>➕ Ajouter un étudiant</h2>
+                    <form id="studentForm">
+                        <div class="form-group">
+                            <label>Nom de l'étudiant :</label>
+                            <input type="text" id="nom" required placeholder="Ex: DUPONT Jean">
+                        </div>
+                        
+                        <div class="certif-section">
+                            <h3>📘 Certification CISCO</h3>
+                            <div class="form-group">
+                                <label>Note (%) :</label>
+                                <input type="number" id="note_cisco" min="0" max="100" placeholder="Ex: 85">
+                            </div>
+                            <div class="form-group">
+                                <label>Fichier du certificat (Image ou PDF) :</label>
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="file_cisco" accept="image/*,.pdf" onchange="updateFileName('file_cisco', 'fileName_cisco')">
+                                    <label for="file_cisco" class="file-input-label">
+                                        📎 Choisir un fichier
+                                    </label>
+                                </div>
+                                <div id="fileName_cisco" class="file-name"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="certif-section">
+                            <h3>🔶 Certification ANSSI</h3>
+                            <div class="form-group">
+                                <label>Note (%) :</label>
+                                <input type="number" id="note_anssi" min="0" max="100" placeholder="Ex: 90">
+                            </div>
+                            <div class="form-group">
+                                <label>Fichier du certificat (Image ou PDF) :</label>
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="file_anssi" accept="image/*,.pdf" onchange="updateFileName('file_anssi', 'fileName_anssi')">
+                                    <label for="file_anssi" class="file-input-label">
+                                        📎 Choisir un fichier
+                                    </label>
+                                </div>
+                                <div id="fileName_anssi" class="file-name"></div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn">💾 Enregistrer</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- SECTION TOUS LES PROFILS -->
+            <div id="allSection" class="section">
+                <div id="loading" class="loading">⏳ Chargement des données...</div>
+                <div id="studentGrid" class="grid"></div>
+                <div id="emptyState" class="empty" style="display:none;">
+                    📚 Aucun étudiant enregistré pour le moment
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MODAL POUR VISUALISATION -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+    
+    <script type="module">
+        // Configuration Firebase
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyA-RXQ2E2EuXKsHJcHvc_qCIoCwx-3PtiE",
+            authDomain: "portfolio-f8cb5.firebaseapp.com",
+            databaseURL: "https://portfolio-f8cb5-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "portfolio-f8cb5",
+            storageBucket: "portfolio-f8cb5.firebasestorage.app",
+            messagingSenderId: "913917799949",
+            appId: "1:913917799949:web:9b130df4f1544d1b3cef44",
+            measurementId: "G-6YNG6M1R24"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        const CORRECT_PASSWORD = "Cisco";
+        let students = [];
+        let isAuthenticated = false;
+        
+        // Vérifier le mot de passe
+        window.checkPassword = function() {
+            const password = document.getElementById('passwordInput').value;
+            const errorMsg = document.getElementById('errorMsg');
+            
+            if (password === CORRECT_PASSWORD) {
+                isAuthenticated = true;
+                sessionStorage.setItem('authenticated', 'true');
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainContent').classList.add('active');
+                loadStudents();
+            } else {
+                errorMsg.style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                setTimeout(() => {
+                    errorMsg.style.display = 'none';
+                }, 3000);
+            }
+        };
+        
+        window.handleKeyPress = function(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        };
+        
+        // Déconnexion
+        window.logout = function() {
+            if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+                sessionStorage.removeItem('authenticated');
+                location.reload();
+            }
+        };
+        
+        // Vérifier si déjà authentifié
+        if (sessionStorage.getItem('authenticated') === 'true') {
+            isAuthenticated = true;
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainContent').classList.add('active');
+            loadStudents();
+        }
+        
+        // Basculer entre les sections
+        window.switchSection = function(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.btn-nav').forEach(btn => btn.classList.remove('active'));
+            
+            if (section === 'add') {
+                document.getElementById('addSection').classList.add('active');
+                document.querySelectorAll('.btn-nav')[0].classList.add('active');
+            } else {
+                document.getElementById('allSection').classList.add('active');
+                document.querySelectorAll('.btn-nav')[1].classList.add('active');
+            }
+        };
+        
+        // Afficher le nom du fichier sélectionné
+        window.updateFileName = function(inputId, displayId) {
+            const input = document.getElementById(inputId);
+            const display = document.getElementById(displayId);
+            
+            if (input.files.length > 0) {
+                const file = input.files[0];
+                display.textContent = `✓ ${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+                display.style.color = '#28a745';
+            } else {
+                display.textContent = '';
+            }
+        };
+        
+        // Charger les étudiants en temps réel
+        function loadStudents() {
+            const studentsRef = collection(db, 'students');
+            const q = query(studentsRef, orderBy('date', 'desc'));
+            
+            onSnapshot(q, (snapshot) => {
+                students = [];
+                snapshot.forEach((doc) => {
+                    students.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                displayStudents();
+                document.getElementById('loading').style.display = 'none';
+            }, (error) => {
+                console.error('Erreur lors du chargement:', error);
+                document.getElementById('loading').innerHTML = '❌ Erreur de connexion';
+            });
+        }
+        
+        // Afficher les étudiants
+        function displayStudents() {
+            const grid = document.getElementById('studentGrid');
+            const empty = document.getElementById('emptyState');
+            
+            grid.innerHTML = '';
+            
+            if (students.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+            
+            empty.style.display = 'none';
+            const sorted = [...students].sort((a, b) => a.nom.localeCompare(b.nom));
+            
+            sorted.forEach((student) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h2>${student.nom}</h2>
+                    </div>
+                    <div class="certif">
+                        <h3>📘 CISCO</h3>
+                        ${student.note_cisco ? `<div class="note">Note : ${student.note_cisco}%</div>` : ''}
+                        ${renderFile(student.file_cisco, student.file_cisco_type, 'CISCO')}
+                    </div>
+                    <div class="certif">
+                        <h3>🔶 ANSSI</h3>
+                        ${student.note_anssi ? `<div class="note">Note : ${student.note_anssi}%</div>` : ''}
+                        ${renderFile(student.file_anssi, student.file_anssi_type, 'ANSSI')}
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 6px; text-align: center; font-size: 12px; color: #495057; font-weight: 600;">
+                        🔒 Données protégées - Suppression impossible
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        // Rendu du fichier (image ou PDF)
+        function renderFile(fileData, fileType, certName) {
+            if (!fileData) {
+                return '<p style="color: #999; font-style: italic;">Pas encore de certificat</p>';
+            }
+            
+            if (fileType && fileType.includes('pdf')) {
+                return `
+                    <div class="file-preview">
+                        <a href="${fileData}" download="Certificat_${certName}.pdf" class="pdf-link">
+                            📄 Télécharger le PDF
+                        </a>
+                    </div>
+                `;
+            } else {
+                return `<img src="${fileData}" onclick="openImage('${fileData}')" alt="Certificat ${certName}">`;
+            }
+        }
+        
+        // Ajouter un étudiant
+        document.getElementById('studentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('.btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Enregistrement en cours...';
+            
+            try {
+                const nom = document.getElementById('nom').value.toUpperCase().trim();
+                const note_cisco = document.getElementById('note_cisco').value;
+                const note_anssi = document.getElementById('note_anssi').value;
+                const file_cisco = document.getElementById('file_cisco').files[0];
+                const file_anssi = document.getElementById('file_anssi').files[0];
+                
+                let file_cisco_data = null;
+                let file_cisco_type = null;
+                let file_anssi_data = null;
+                let file_anssi_type = null;
+                
+                if (file_cisco) {
+                    if (file_cisco.size > 5 * 1024 * 1024) {
+                        alert('❌ Le fichier CISCO est trop volumineux (max 5MB)');
+                        throw new Error('Fichier trop volumineux');
+                    }
+                    file_cisco_data = await toBase64(file_cisco);
+                    file_cisco_type = file_cisco.type;
+                }
+                
+                if (file_anssi) {
+                    if (file_anssi.size > 5 * 1024 * 1024) {
+                        alert('❌ Le fichier ANSSI est trop volumineux (max 5MB)');
+                        throw new Error('Fichier trop volumineux');
+                    }
+                    file_anssi_data = await toBase64(file_anssi);
+                    file_anssi_type = file_anssi.type;
+                }
+                
+                await addDoc(collection(db, 'students'), {
+                    nom: nom,
+                    note_cisco: note_cisco || null,
+                    note_anssi: note_anssi || null,
+                    file_cisco: file_cisco_data,
+                    file_cisco_type: file_cisco_type,
+                    file_anssi: file_anssi_data,
+                    file_anssi_type: file_anssi_type,
+                    date: new Date().toISOString(),
+                    protected: true
+                });
+                
+                e.target.reset();
+                document.getElementById('fileName_cisco').textContent = '';
+                document.getElementById('fileName_anssi').textContent = '';
+                
+                alert('✅ Étudiant ajouté avec succès !\n\n⚠️ Note : Les données sont maintenant protégées et ne peuvent pas être supprimées.');
+                
+            } catch (error) {
+                console.error('Erreur lors de l\'ajout:', error);
+                alert('❌ Erreur lors de l\'enregistrement. Veuillez réessayer.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '💾 Enregistrer';
+            }
+        });
+        
+        // Convertir fichier en base64
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+            });
+        }
+        
+        // Ouvrir image en grand
+        window.openImage = (src) => {
+            document.getElementById('imageModal').style.display = 'block';
+            document.getElementById('modalImage').src = src;
+        };
+        
+        // Fermer modal
+        window.closeModal = () => {
+            document.getElementById('imageModal').style.display = 'none';
+        };
+        
+        // Empêcher la fermeture en cliquant sur l'image
+        document.getElementById('modalImage').addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+        
+        console.log('✅ Application Portfolio Certifications initialisée');
+        console.log('🔒 Mode protection activé - Aucune suppression possible');
+    </script>
+</body>
+</html>
